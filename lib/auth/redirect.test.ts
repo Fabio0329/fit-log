@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { safeCallbackPath } from "./redirect";
+
+describe("safeCallbackPath", () => {
+  it.each([
+    { input: "/account", expected: "/account" },
+    { input: "/workouts?type=cardio", expected: "/workouts?type=cardio" },
+  ])("keeps the path on this site: $input", ({ input, expected }) => {
+    expect(safeCallbackPath(input)).toBe(expected);
+  });
+
+  it.each([
+    { label: "another site", input: "https://evil.example/login" },
+    { label: "a protocol-relative URL", input: "//evil.example" },
+    { label: "a backslash trick", input: "/\\evil.example" },
+    { label: "a javascript: URL", input: "javascript:alert(1)" },
+    { label: "a relative path", input: "account" },
+    { label: "nothing", input: undefined },
+    { label: "a repeated parameter (array)", input: ["/a", "/b"] },
+  ])("refuses $label, falling back to home", ({ input }) => {
+    expect(safeCallbackPath(input)).toBe("/");
+  });
+});

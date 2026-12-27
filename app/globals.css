@@ -15,6 +15,8 @@
   --border: #e4e4e7;
   --surface: #f4f4f5;
   --accent: #0f766e;
+  --on-accent: #ffffff;
+  --danger: #b91c1c;
 }
 
 /* Dark theme values: the same tokens, redefined when <html> has
@@ -26,6 +28,8 @@
   --border: #27272a;
   --surface: #18181b;
   --accent: #2dd4bf;
+  --on-accent: #0a0a0b;
+  --danger: #f87171;
 }
 
 /* Fallback when the theme script can't run (e.g. JS disabled): follow the
@@ -38,6 +42,8 @@
     --border: #27272a;
     --surface: #18181b;
     --accent: #2dd4bf;
+    --on-accent: #0a0a0b;
+    --danger: #f87171;
   }
 }
 
@@ -49,6 +55,8 @@
   --color-border: var(--border);
   --color-surface: var(--surface);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

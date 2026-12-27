@@ -57,6 +57,8 @@ const pairs = [
   { text: "muted", background: "surface" },
   { text: "accent", background: "surface" },
   { text: "background", background: "foreground" }, // the skip link
+  { text: "on-accent", background: "accent" }, // primary buttons
+  { text: "danger", background: "background" }, // sign-in errors
 ] as const;
 
 // $name, $text and $background are filled in from each row's fields.
