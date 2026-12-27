@@ -3,9 +3,9 @@ import type { FC } from "react";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { getSession } from "@/server/auth/session";
 
-// The header's account area: who's signed in and a sign-out button, or a
-// link to sign in. Reads the request's cookie, so the header renders it
-// inside <Suspense>.
+// The header's account area: who's signed in (linking to /settings) and a
+// sign-out button, or a link to sign in. Reads the request's cookie, so the
+// header renders it inside <Suspense>.
 export const UserMenu: FC = async () => {
   const session = await getSession();
 
@@ -22,7 +22,9 @@ export const UserMenu: FC = async () => {
 
   return (
     <>
-      <span className="font-medium">{session.user.name}</span>
+      <Link href="/settings" className="font-medium hover:underline">
+        {session.user.name}
+      </Link>
       <SignOutButton />
     </>
   );

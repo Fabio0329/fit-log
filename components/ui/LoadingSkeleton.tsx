@@ -9,6 +9,8 @@ type LoadingSkeletonProps = {
   width?: string | number;
   height?: string | number;
   borderRadius?: string | number;
+  // Lines of placeholder, e.g. 2 for a name and an email.
+  count?: number;
   className?: string;
 };
 

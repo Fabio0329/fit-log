@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { safeCallbackPath } from "./redirect";
+import { safeCallbackPath, signInPath } from "./redirect";
+
+describe("signInPath", () => {
+  it("remembers the page, encoded so its own ?query survives", () => {
+    expect(signInPath("/account")).toBe("/sign-in?callbackURL=%2Faccount");
+    expect(signInPath("/workouts?type=cardio")).toBe(
+      "/sign-in?callbackURL=%2Fworkouts%3Ftype%3Dcardio",
+    );
+  });
+});
 
 describe("safeCallbackPath", () => {
   it.each([

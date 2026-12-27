@@ -42,12 +42,14 @@ describe("UserMenu", () => {
     expect(screen.queryByRole("button", { name: "Sign out" })).toBeNull();
   });
 
-  it("shows the user's name and offers sign-out when signed in", async () => {
+  it("links the user's name to settings and offers sign-out when signed in", async () => {
     getSession.mockResolvedValue(signedIn);
     await renderUserMenu();
 
-    expect(screen.getByText("Fabio")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Fabio" })).toHaveAttribute(
+      "href",
+      "/settings",
+    );
     expect(
       screen.getByRole("button", { name: "Sign out" }),
     ).toBeInTheDocument();
