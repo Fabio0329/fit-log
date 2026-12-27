@@ -3,8 +3,8 @@
 // Anyone can edit the URL, so an unknown code gets a generic message
 // rather than being shown as is.
 const messages = new Map([
-  // The Google account has no Fit Log account, and new ones aren't allowed.
-  ["signup_disabled", "There's no Fit Log account for that Google account."],
+  // Not in ALLOWED_EMAILS (see server/auth/allowlist.ts).
+  ["email_not_allowed", "That Google account isn't allowed to use Fit Log."],
   // Cancelled on Google's consent screen.
   ["access_denied", "Google sign-in was cancelled."],
 ]);

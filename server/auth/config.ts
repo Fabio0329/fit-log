@@ -4,6 +4,7 @@ import "server-only";
 
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { allowOnlyEmails } from "@/server/auth/allowlist";
 import { db } from "@/server/db/client";
 import { env } from "@/server/env";
 
@@ -22,9 +23,12 @@ export const auth = betterAuth({
       // Always show Google's account picker, so a phone signed in to
       // several Google accounts doesn't silently pick the wrong one.
       prompt: "select_account",
-      // Nobody can create an account until there's an allowlist of emails.
-      disableSignUp: true,
     },
+  },
+  user: {
+    // Only the Google accounts in ALLOWED_EMAILS get in: checked when an
+    // account would be created and on every sign-in.
+    validateUserInfo: allowOnlyEmails(env.ALLOWED_EMAILS),
   },
   session: {
     // A sliding 30 days, so the phone at the gym stays signed in. Each visit

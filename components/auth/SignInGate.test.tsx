@@ -70,7 +70,7 @@ describe("SignInGate", () => {
     );
   });
 
-  it.each([{}, { error: "signup_disabled" }])(
+  it.each([{}, { error: "email_not_allowed" }])(
     "has no accessibility violations: %j",
     async (params) => {
       const { container } = await renderWith(params);

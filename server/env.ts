@@ -31,6 +31,26 @@ const envSchema = z.object({
     .string()
     .trim()
     .nonempty("Required; see .env.example"),
+
+  // The Google accounts allowed to use the app, comma-separated. Anyone
+  // else is refused at sign-in. At least one is required.
+  ALLOWED_EMAILS: z
+    .string()
+    .transform((value) => {
+      return value
+        .split(",")
+        .map((email) => {
+          return email.trim().toLowerCase();
+        })
+        .filter((email) => {
+          return email !== "";
+        });
+    })
+    .pipe(
+      z
+        .array(z.email("Each entry must be an email address"))
+        .nonempty("List at least one email; see .env.example"),
+    ),
 });
 
 const result = envSchema.safeParse(process.env);
@@ -41,5 +61,6 @@ if (!result.success) {
   );
 }
 
-// Typed and validated: every value is a string, never undefined.
+// Typed and validated: never undefined. ALLOWED_EMAILS is a list of
+// lowercase addresses.
 export const env = result.data;
