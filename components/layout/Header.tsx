@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { type FC, Suspense } from "react";
 import { UserMenu } from "@/components/auth/UserMenu";
+import { UserMenuSkeleton } from "@/components/auth/UserMenuSkeleton";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { site } from "@/lib/site";
 
@@ -21,7 +22,7 @@ export const Header: FC = () => {
           {/* The account area depends on the request's cookie. Suspense lets
               the rest of the header be prerendered as a static shell; this
               part is filled in per request. */}
-          <Suspense fallback={null}>
+          <Suspense fallback={<UserMenuSkeleton />}>
             <UserMenu />
           </Suspense>
         </div>

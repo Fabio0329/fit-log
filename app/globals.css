@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Loading placeholders (components/ui/LoadingSkeleton.tsx). */
+@import "react-loading-skeleton/dist/skeleton.css";
 
 /* Tailwind's dark: variant follows data-theme (set by lib/theme.ts before
    first paint) instead of only the OS setting, so a user choice can win. */
@@ -76,4 +78,11 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* Skeleton colors from the tokens, so they follow the theme. The library
+   ships its own light greys; these replace them. */
+.react-loading-skeleton {
+  --base-color: var(--border);
+  --highlight-color: var(--surface);
 }
