@@ -9,6 +9,28 @@ import { z } from "zod";
 const envSchema = z.object({
   // Any postgres:// or postgresql:// URL, e.g. the local one in .env.example.
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+
+  // Signs session cookies. Better Auth itself warns below 32 characters;
+  // here it's a hard stop.
+  BETTER_AUTH_SECRET: z
+    .string()
+    .min(32, "Must be at least 32 characters; see .env.example"),
+  // The app's own address, e.g. http://localhost:3000.
+  BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
+
+  // The OAuth client from Google Cloud Console. The ID is public; the
+  // secret must never reach the browser (this file is server-only).
+  GOOGLE_CLIENT_ID: z
+    .string()
+    .trim()
+    .endsWith(
+      ".apps.googleusercontent.com",
+      "Must be the OAuth client ID from Google Cloud Console",
+    ),
+  GOOGLE_CLIENT_SECRET: z
+    .string()
+    .trim()
+    .nonempty("Required; see .env.example"),
 });
 
 const result = envSchema.safeParse(process.env);
@@ -19,5 +41,5 @@ if (!result.success) {
   );
 }
 
-// Typed and validated: env.DATABASE_URL is a string, never undefined.
+// Typed and validated: every value is a string, never undefined.
 export const env = result.data;
