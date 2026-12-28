@@ -43,7 +43,8 @@ delete a test, or edit lint/test config or the hooks to get past it.
     later units and e1RM math). `lib/auth/`: the browser auth client,
     redirect helpers, and sign-in error wording.
   - `server/`: server-only code. `server/db/client.ts` exports the single
-    `db` client; `server/env.ts` validates env vars with Zod;
+    `db` client; `server/env.ts` validates env vars with the Zod rules in
+    `server/env-schema.ts`;
     `server/auth/`: Better Auth's config, the email allowlist, and
     `getSession()` / `requireSession()`. Feature code goes in
     `server/<feature>/{queries,actions,schema}.ts`.
@@ -113,8 +114,8 @@ delete a test, or edit lint/test config or the hooks to get past it.
   with `import "server-only"`, so a client component importing it fails the
   build.
 - Read env vars through `env` from `server/env.ts`, not `process.env`. Add
-  new variables to its schema, to `.env.example`, to `test/e2e/env.ts`,
-  and to CI's `env`.
+  new variables to `server/env-schema.ts` (with tests), to `.env.example`,
+  to `test/e2e/env.ts`, and to CI's `env` when they're required there.
 - Keep Zod schemas out of `"use client"` files: Zod adds about 27 KB
   gzipped to the browser bundle. Client code imports only the inferred
   types (`import type`).
