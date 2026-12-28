@@ -138,6 +138,11 @@ delete a test, or edit lint/test config or the hooks to get past it.
   gate, run on account creation, linking, and every Google sign-in, and it
   requires Google's `emailVerified`. Refusals return to
   `/sign-in?error=email_not_allowed`; `lib/auth/errors.ts` words them.
+- On Vercel previews, Google sign-in goes through production with Better
+  Auth's OAuth proxy (`server/auth/deployment.ts`): Google only returns
+  to registered addresses, and each preview has a new one.
+  `server/auth/oauth-proxy.test.ts` runs the whole round trip against a
+  fake Google; keep it passing when changing auth options.
 - Sign-in requests are rate limited, with counters in the `rateLimit`
   table (in-memory counters don't work across serverless instances).
 - **Every protected page, route handler, and server action checks the
