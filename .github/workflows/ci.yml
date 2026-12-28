@@ -103,9 +103,11 @@ jobs:
 
   # Vercel builds the app itself (its Sensitive variables can only be read
   # by its own builds), so these jobs only migrate the database and upload
-  # the source. Each runs in a GitHub environment that holds its secrets:
-  # DIRECT_URL (that database's session pooler, for migrations) and
-  # VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
+  # the source. --logs copies Vercel's build log into this job's log; the
+  # deployment address alone goes to stdout. Each job runs in a GitHub
+  # environment that holds its secrets: DIRECT_URL (that database's
+  # session pooler, for migrations) and VERCEL_TOKEN, VERCEL_ORG_ID,
+  # VERCEL_PROJECT_ID.
   preview:
     name: Deploy preview
     needs: check
@@ -144,7 +146,7 @@ jobs:
       - name: Deploy to Vercel (preview)
         id: deploy
         run: |
-          url="$(npx --yes "$VERCEL_CLI" deploy --yes --token="$VERCEL_TOKEN")"
+          url="$(npx --yes "$VERCEL_CLI" deploy --yes --logs --token="$VERCEL_TOKEN")"
           echo "url=$url" >> "$GITHUB_OUTPUT"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -186,7 +188,7 @@ jobs:
       - name: Deploy to Vercel (production)
         id: deploy
         run: |
-          url="$(npx --yes "$VERCEL_CLI" deploy --prod --yes --token="$VERCEL_TOKEN")"
+          url="$(npx --yes "$VERCEL_CLI" deploy --prod --yes --logs --token="$VERCEL_TOKEN")"
           echo "url=$url" >> "$GITHUB_OUTPUT"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
