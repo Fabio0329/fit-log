@@ -93,9 +93,10 @@ Git deployments are off. After the checks pass:
   then apply the migrations to the production database and deploy
   production: <https://musclememory-umber.vercel.app>.
 
-After each production deploy, the job loads `/api/health`, which answers
-200 only when the app can reach its database, and fails if it doesn't
-load: a wrong `DATABASE_URL` fails the deploy rather than sign-in.
+After each production deploy has taken over the production address, the
+job loads `/api/health` once; it answers 200 only when the app can reach
+its database, so a wrong `DATABASE_URL` fails the job rather than
+sign-in.
 Previews skip this check, because they're behind Vercel's login wall
 and there's deliberately no bypass secret; open
 `<preview address>/api/health` yourself to check a preview's database. A

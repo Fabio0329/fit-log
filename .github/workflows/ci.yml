@@ -21,6 +21,7 @@ concurrency:
 env:
   # Pinned, so a new Vercel CLI release can't change a deploy unannounced.
   VERCEL_CLI: vercel@69.10.0
+  PRODUCTION_URL: https://musclememory-umber.vercel.app
 
 jobs:
   check:
@@ -104,11 +105,14 @@ jobs:
   # Vercel builds the app itself (its Sensitive variables can only be read
   # by its own builds), so these jobs only migrate the database and upload
   # the source. --logs copies Vercel's build log into this job's log.
-  # In production, --verify-path loads /api/health once the deploy is ready
-  # and fails the job unless it loads, so a wrong DATABASE_URL fails the
-  # deploy. Previews skip it: they're behind Vercel's login wall, and
-  # getting past it would need a "Protection Bypass for Automation" secret
-  # that anyone could use to open previews. The deployment address is
+  # Production deploys in three steps: build without taking over the
+  # production address (--skip-domain), promote (which waits until the
+  # address points at the new deployment), then load /api/health once, so
+  # a wrong DATABASE_URL fails the job straight away. The check runs after
+  # the switch: a deployment's own address is behind Vercel's login wall,
+  # like previews, which skip the check for that reason (getting past it
+  # would need a "Protection Bypass for Automation" secret that anyone
+  # could use to open previews). The deployment address is
   # taken from the first https:// line of the output (awk reads it all, so
   # nothing upstream gets a broken pipe), and pipefail keeps a failed
   # deploy failing the step. Each job runs in a GitHub
@@ -173,7 +177,7 @@ jobs:
     # accepts main.
     environment:
       name: production
-      url: ${{ steps.deploy.outputs.url }}
+      url: ${{ env.PRODUCTION_URL }}
     # One release at a time, in order; never cancel one halfway.
     concurrency:
       group: production
@@ -199,11 +203,30 @@ jobs:
         id: deploy
         run: |
           set -o pipefail
-          url="$(npx --yes "$VERCEL_CLI" deploy --prod --yes --logs \
-            --verify-path /api/health --token="$VERCEL_TOKEN" |
+          url="$(npx --yes "$VERCEL_CLI" deploy --prod --skip-domain \
+            --yes --logs --token="$VERCEL_TOKEN" |
             awk '/^https:\/\// && !url { url = $1 } END { print url }')"
           echo "url=$url" >> "$GITHUB_OUTPUT"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      # Returns once the production address points at the new deployment
+      # (it waits up to 3 minutes), so the check below reaches it.
+      - name: Point the production address at it
+        run: npx --yes "$VERCEL_CLI" promote "$DEPLOYMENT_URL" --yes --token="$VERCEL_TOKEN"
+        env:
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      # 200 {"status":"ok"} only when the app reaches its database; curl
+      # --fail turns a 503 into a failed step.
+      - name: Check production health
+        run: |
+          set -o pipefail
+          curl --fail --silent --show-error --max-time 30 \
+            "$PRODUCTION_URL/api/health" | tee /dev/stderr |
+            grep -q '"status":"ok"'
