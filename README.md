@@ -8,7 +8,7 @@ and workout logging. Hosting: Vercel with a Supabase database.
 
 ## Requirements
 
-- Node.js 22 or newer
+- Node.js 22 (the version in `.nvmrc`; `nvm use` picks it up)
 - Docker, for the local PostgreSQL database
 
 ## Setup
