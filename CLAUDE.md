@@ -92,7 +92,7 @@ delete a test, or edit lint/test config or the hooks to get past it.
 - Unit and component tests sit next to their code as `*.test.ts(x)`
   (Vitest, jsdom, Testing Library).
 - Page tests are `test/e2e/*.spec.ts` (Playwright, against a production
-  build). They run against `fit_log_test` with the settings in
+  build). They run against `muscle_memory_test` with the settings in
   `test/e2e/env.ts` (global setup creates, migrates, and empties it).
   For signed-in pages use `signInAsNewUser(context)` from
   `test/e2e/test-auth.ts`; never add Better Auth's `testUtils` plugin to

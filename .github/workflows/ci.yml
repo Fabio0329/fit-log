@@ -22,18 +22,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Postgres for the page tests, same version as compose.yaml. The tests
-    # create fit_log_test in it and apply the migrations themselves.
+    # create muscle_memory_test in it and apply the migrations themselves.
     services:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: fit_log
-          POSTGRES_PASSWORD: fit_log
-          POSTGRES_DB: fit_log
+          POSTGRES_USER: muscle_memory
+          POSTGRES_PASSWORD: muscle_memory
+          POSTGRES_DB: muscle_memory
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U fit_log"
+          --health-cmd "pg_isready -U muscle_memory"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -42,7 +42,7 @@ jobs:
     # values (test/e2e/env.ts), pointed at TEST_DATABASE_URL below. Real
     # values live in .env.local and the host's settings.
     env:
-      TEST_DATABASE_URL: postgresql://fit_log:fit_log@localhost:5432/fit_log_test
+      TEST_DATABASE_URL: postgresql://muscle_memory:muscle_memory@localhost:5432/muscle_memory_test
       DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
       BETTER_AUTH_SECRET: ci-placeholder-secret-not-used-for-anything
       BETTER_AUTH_URL: http://localhost:3101

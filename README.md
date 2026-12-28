@@ -50,8 +50,8 @@ The app refuses to start while a variable is missing or malformed, and says
 which one.
 
 Run `npx playwright install chromium` once before the page tests. They use
-their own database, `fit_log_test`, in the same Postgres: it's created and
-migrated automatically and emptied at the start of each run, so your dev
+their own database, `muscle_memory_test`, in the same Postgres: it's created
+and migrated automatically and emptied at the start of each run, so your dev
 data is never touched. They never sign in to Google, so they don't need
 real Google credentials.
 

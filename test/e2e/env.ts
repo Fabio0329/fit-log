@@ -10,7 +10,7 @@ export const baseURL = `http://localhost:${port}`;
 // applies the migrations, and empties it before each run.
 export const testDatabaseUrl =
   process.env.TEST_DATABASE_URL ??
-  "postgresql://fit_log:fit_log@localhost:5434/fit_log_test";
+  "postgresql://muscle_memory:muscle_memory@localhost:5434/muscle_memory_test";
 
 export const e2eEnv = {
   DATABASE_URL: testDatabaseUrl,
