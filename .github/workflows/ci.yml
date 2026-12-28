@@ -1,6 +1,7 @@
 # Runs the same checks as `npm run check`, plus a production build, on every
 # pull request and every push to main. Each check is its own step so a
-# failure shows exactly which one broke.
+# failure shows exactly which one broke. Once the checks pass, pull requests
+# deploy a Vercel preview, and main deploys production after approval.
 name: CI
 
 on:
@@ -11,10 +12,15 @@ on:
 permissions:
   contents: read
 
-# A new push to the same branch cancels the run it replaces.
+# A new push to a pull request cancels the run it replaces. Runs on main
+# are never cancelled, so a production migration or deploy isn't cut off.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Pinned, so a new Vercel CLI release can't change a deploy unannounced.
+  VERCEL_CLI: vercel@69.10.0
 
 jobs:
   check:
@@ -54,7 +60,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       # Its postinstall script also generates the Prisma client. No database
@@ -94,3 +100,95 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  # Vercel builds the app itself (its Sensitive variables can only be read
+  # by its own builds), so these jobs only migrate the database and upload
+  # the source. Each runs in a GitHub environment that holds its secrets:
+  # DIRECT_URL (that database's session pooler, for migrations) and
+  # VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
+  preview:
+    name: Deploy preview
+    needs: check
+    # Not for drafts, and not for pull requests from forks, which get no
+    # secrets.
+    if: >-
+      github.event_name == 'pull_request' &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The pull request shows a "View deployment" link to this address.
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    # Pull requests share one preview database: migrate one at a time.
+    concurrency:
+      group: preview-database
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply migrations to the preview database
+        run: npm run db:deploy
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+
+      - name: Deploy to Vercel (preview)
+        id: deploy
+        run: |
+          url="$(npx --yes "$VERCEL_CLI" deploy --yes --token="$VERCEL_TOKEN")"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+  production:
+    name: Deploy production
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The production environment waits for Fabio's approval and only
+    # accepts main.
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    # One release at a time, in order; never cancel one halfway.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Before the deploy, so new code never runs against an old schema.
+      - name: Apply migrations to the production database
+        run: npm run db:deploy
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+
+      - name: Deploy to Vercel (production)
+        id: deploy
+        run: |
+          url="$(npx --yes "$VERCEL_CLI" deploy --prod --yes --token="$VERCEL_TOKEN")"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}

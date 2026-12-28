@@ -7,7 +7,8 @@ measurements, and daily nutrition totals; progress photos later. One user
 for now, but every user-owned row has a `userId` and every query filters on
 it, so more users need no migration. Used mostly on a phone at the gym
 (mobile first, an installable PWA later); desktop is for charts. Hosted on
-Vercel with a Supabase Postgres database (as budget_buddy is).
+Vercel with Supabase Postgres (separate preview and production projects);
+GitHub Actions deploys, as the README's Deployment section describes.
 
 The roadmap, data model, and phases are in the plan Fabio approved; the
 current phase is noted in the README.
@@ -43,7 +44,8 @@ delete a test, or edit lint/test config or the hooks to get past it.
     later units and e1RM math). `lib/auth/`: the browser auth client,
     redirect helpers, and sign-in error wording.
   - `server/`: server-only code. `server/db/client.ts` exports the single
-    `db` client; `server/env.ts` validates env vars with Zod;
+    `db` client; `server/env.ts` validates env vars with the Zod rules in
+    `server/env-schema.ts`;
     `server/auth/`: Better Auth's config, the email allowlist, and
     `getSession()` / `requireSession()`. Feature code goes in
     `server/<feature>/{queries,actions,schema}.ts`.
@@ -113,8 +115,8 @@ delete a test, or edit lint/test config or the hooks to get past it.
   with `import "server-only"`, so a client component importing it fails the
   build.
 - Read env vars through `env` from `server/env.ts`, not `process.env`. Add
-  new variables to its schema, to `.env.example`, to `test/e2e/env.ts`,
-  and to CI's `env`.
+  new variables to `server/env-schema.ts` (with tests), to `.env.example`,
+  to `test/e2e/env.ts`, and to CI's `env` when they're required there.
 - Keep Zod schemas out of `"use client"` files: Zod adds about 27 KB
   gzipped to the browser bundle. Client code imports only the inferred
   types (`import type`).
@@ -137,6 +139,11 @@ delete a test, or edit lint/test config or the hooks to get past it.
   gate, run on account creation, linking, and every Google sign-in, and it
   requires Google's `emailVerified`. Refusals return to
   `/sign-in?error=email_not_allowed`; `lib/auth/errors.ts` words them.
+- On Vercel previews, Google sign-in goes through production with Better
+  Auth's OAuth proxy (`server/auth/deployment.ts`): Google only returns
+  to registered addresses, and each preview has a new one.
+  `server/auth/oauth-proxy.test.ts` runs the whole round trip against a
+  fake Google; keep it passing when changing auth options.
 - Sign-in requests are rate limited, with counters in the `rateLimit`
   table (in-memory counters don't work across serverless instances).
 - **Every protected page, route handler, and server action checks the

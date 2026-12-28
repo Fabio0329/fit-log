@@ -1,0 +1,12 @@
+# Files `vercel deploy` must not upload from a CI checkout: Vercel installs
+# dependencies and builds from source itself, and secrets never leave
+# GitHub or Vercel's own settings.
+node_modules
+.next
+server/generated
+.env*
+!.env.example
+coverage
+playwright-report
+test-results
+*.tsbuildinfo

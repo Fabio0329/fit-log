@@ -5,12 +5,15 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { allowOnlyEmails } from "@/server/auth/allowlist";
+import { deploymentAuthOptions } from "@/server/auth/deployment";
 import { db } from "@/server/db/client";
 import { env } from "@/server/env";
 
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
-  baseURL: env.BETTER_AUTH_URL,
+  // The app's own address and, on Vercel, the OAuth proxy that lets
+  // previews use Google sign-in (see server/auth/deployment.ts).
+  ...deploymentAuthOptions(env),
   database: prismaAdapter(db, { provider: "postgresql" }),
   socialProviders: {
     // Better Auth's built-in Google provider uses PKCE and fetches
