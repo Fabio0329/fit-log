@@ -115,6 +115,30 @@ describe("parseEnv", () => {
     }).toThrow("OAUTH_PROXY_SECRET");
   });
 
+  it("reports every problem at once, not one round at a time", () => {
+    // A preview missing both its Google and its proxy settings: one
+    // deploy should name all four, not the Google ones first.
+    const error = (() => {
+      try {
+        parseEnv({
+          ...preview,
+          GOOGLE_CLIENT_ID: undefined,
+          GOOGLE_CLIENT_SECRET: undefined,
+          OAUTH_PROXY_SECRET: undefined,
+          OAUTH_PROXY_PRODUCTION_URL: undefined,
+        });
+      } catch (thrown) {
+        return String(thrown);
+      }
+      return "";
+    })();
+
+    expect(error).toContain("GOOGLE_CLIENT_ID");
+    expect(error).toContain("GOOGLE_CLIENT_SECRET");
+    expect(error).toContain("Required on previews; see .env.example");
+    expect(error).toContain("Required on previews: production's address");
+  });
+
   it("keeps the production address setting to previews", () => {
     expect(() => {
       return parseEnv({ ...local, OAUTH_PROXY_PRODUCTION_URL: productionUrl });
