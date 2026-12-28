@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Fit Log
+# Muscle Memory
 
 A personal fitness tracker: workouts (strength and cardio), body weight,
 measurements, and daily nutrition totals; progress photos later. One user

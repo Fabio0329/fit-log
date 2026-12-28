@@ -1,4 +1,4 @@
-# Fit Log
+# Muscle Memory
 
 A personal fitness tracker: workouts, body weight, measurements, and
 nutrition totals. Mobile first.
@@ -27,7 +27,7 @@ Then fill in `.env.local` (each variable has a comment in `.env.example`):
 2. **`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`**: create an OAuth client
    in [Google Cloud Console](https://console.cloud.google.com/):
    1. Create (or pick) a project, then open **Google Auth Platform**.
-   2. **Branding**: app name "Fit Log" and your email.
+   2. **Branding**: app name "Muscle Memory" and your email.
    3. **Audience**: External. While the app is in "Testing", add your
       Google address under **Test users**; only listed users can sign in.
    4. **Clients → Create client**, type **Web application**:
