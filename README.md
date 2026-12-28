@@ -93,6 +93,14 @@ Git deployments are off. After the checks pass:
   then apply the migrations to the production database and deploy
   production: <https://musclememory-umber.vercel.app>.
 
+After each production deploy, the job loads `/api/health`, which answers
+200 only when the app can reach its database, and fails if it doesn't
+load: a wrong `DATABASE_URL` fails the deploy rather than sign-in.
+Previews skip this check, because they're behind Vercel's login wall
+and there's deliberately no bypass secret; open
+`<preview address>/api/health` yourself to check a preview's database. A
+failed Vercel build's log appears in the job's log.
+
 Vercel builds the app itself, in Washington, D.C. (`iad1`, set in
 `vercel.json`); the databases are two Supabase projects in
 `ca-central-1`, `muscle-memory-preview` and `muscle-memory-production`,

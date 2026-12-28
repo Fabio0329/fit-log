@@ -103,9 +103,18 @@ jobs:
 
   # Vercel builds the app itself (its Sensitive variables can only be read
   # by its own builds), so these jobs only migrate the database and upload
-  # the source. Each runs in a GitHub environment that holds its secrets:
-  # DIRECT_URL (that database's session pooler, for migrations) and
-  # VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
+  # the source. --logs copies Vercel's build log into this job's log.
+  # In production, --verify-path loads /api/health once the deploy is ready
+  # and fails the job unless it loads, so a wrong DATABASE_URL fails the
+  # deploy. Previews skip it: they're behind Vercel's login wall, and
+  # getting past it would need a "Protection Bypass for Automation" secret
+  # that anyone could use to open previews. The deployment address is
+  # taken from the first https:// line of the output (awk reads it all, so
+  # nothing upstream gets a broken pipe), and pipefail keeps a failed
+  # deploy failing the step. Each job runs in a GitHub
+  # environment that holds its secrets: DIRECT_URL (that database's
+  # session pooler, for migrations) and VERCEL_TOKEN, VERCEL_ORG_ID,
+  # VERCEL_PROJECT_ID.
   preview:
     name: Deploy preview
     needs: check
@@ -144,7 +153,10 @@ jobs:
       - name: Deploy to Vercel (preview)
         id: deploy
         run: |
-          url="$(npx --yes "$VERCEL_CLI" deploy --yes --token="$VERCEL_TOKEN")"
+          set -o pipefail
+          url="$(npx --yes "$VERCEL_CLI" deploy --yes --logs \
+            --token="$VERCEL_TOKEN" |
+            awk '/^https:\/\// && !url { url = $1 } END { print url }')"
           echo "url=$url" >> "$GITHUB_OUTPUT"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -186,7 +198,10 @@ jobs:
       - name: Deploy to Vercel (production)
         id: deploy
         run: |
-          url="$(npx --yes "$VERCEL_CLI" deploy --prod --yes --token="$VERCEL_TOKEN")"
+          set -o pipefail
+          url="$(npx --yes "$VERCEL_CLI" deploy --prod --yes --logs \
+            --verify-path /api/health --token="$VERCEL_TOKEN" |
+            awk '/^https:\/\// && !url { url = $1 } END { print url }')"
           echo "url=$url" >> "$GITHUB_OUTPUT"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

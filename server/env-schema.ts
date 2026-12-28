@@ -81,48 +81,59 @@ const envSchema = z
     VERCEL_URL: optional(z.string()),
     VERCEL_BRANCH_URL: optional(z.string()),
   })
-  .superRefine((env, ctx) => {
-    const requireVar = (key: keyof typeof env, why: string) => {
-      if (env[key] === undefined) {
-        ctx.addIssue({ code: "custom", path: [key], message: why });
-      }
-    };
-    const forbidVar = (key: keyof typeof env, why: string) => {
-      if (env[key] !== undefined) {
-        ctx.addIssue({ code: "custom", path: [key], message: why });
-      }
-    };
+  // Rules that compare variables. `when` runs them even if a variable
+  // above already failed, so one failed deploy lists every problem; by
+  // default Zod skips them after the first failure. A failed variable may
+  // hold its raw value here, so these rules only test for presence.
+  .superRefine(
+    (env, ctx) => {
+      const requireVar = (key: keyof typeof env, why: string) => {
+        if (env[key] === undefined) {
+          ctx.addIssue({ code: "custom", path: [key], message: why });
+        }
+      };
+      const forbidVar = (key: keyof typeof env, why: string) => {
+        if (env[key] !== undefined) {
+          ctx.addIssue({ code: "custom", path: [key], message: why });
+        }
+      };
 
-    if (env.VERCEL_ENV === "preview") {
+      if (env.VERCEL_ENV === "preview") {
+        forbidVar(
+          "BETTER_AUTH_URL",
+          "Leave unset on previews: their address comes from VERCEL_URL",
+        );
+        requireVar(
+          "OAUTH_PROXY_SECRET",
+          "Required on previews; see .env.example",
+        );
+        requireVar(
+          "OAUTH_PROXY_PRODUCTION_URL",
+          "Required on previews: production's address",
+        );
+        return;
+      }
+
+      requireVar("BETTER_AUTH_URL", "Required; see .env.example");
       forbidVar(
-        "BETTER_AUTH_URL",
-        "Leave unset on previews: their address comes from VERCEL_URL",
-      );
-      requireVar(
-        "OAUTH_PROXY_SECRET",
-        "Required on previews; see .env.example",
-      );
-      requireVar(
         "OAUTH_PROXY_PRODUCTION_URL",
-        "Required on previews: production's address",
+        "Only for previews; production and local use BETTER_AUTH_URL",
       );
-      return;
-    }
-
-    requireVar("BETTER_AUTH_URL", "Required; see .env.example");
-    forbidVar(
-      "OAUTH_PROXY_PRODUCTION_URL",
-      "Only for previews; production and local use BETTER_AUTH_URL",
-    );
-    if (env.VERCEL_ENV === "production") {
-      // Production completes Google sign-ins for previews, so without the
-      // secret every preview sign-in would fail.
-      requireVar(
-        "OAUTH_PROXY_SECRET",
-        "Required in production; previews sign in through it",
-      );
-    }
-  });
+      if (env.VERCEL_ENV === "production") {
+        // Production completes Google sign-ins for previews, so without the
+        // secret every preview sign-in would fail.
+        requireVar(
+          "OAUTH_PROXY_SECRET",
+          "Required in production; previews sign in through it",
+        );
+      }
+    },
+    {
+      when: () => {
+        return true;
+      },
+    },
+  );
 
 export type Env = z.infer<typeof envSchema>;
 
