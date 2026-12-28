@@ -3,8 +3,9 @@
 A personal fitness tracker: workouts, body weight, measurements, and
 nutrition totals. Mobile first.
 
-**Status:** Phase 0 (scaffold and Google sign-in). Next: exercise library
-and workout logging. Hosting: Vercel with a Supabase database.
+**Status:** Phase 0 (scaffold, Google sign-in, and hosting). Next: exercise
+library and workout logging. Hosting: Vercel with Supabase databases; see
+[Deployment](#deployment).
 
 ## Requirements
 
@@ -34,6 +35,10 @@ Then fill in `.env.local` (each variable has a comment in `.env.example`):
       - Authorized JavaScript origin: `http://localhost:3000`
       - Authorized redirect URI:
         `http://localhost:3000/api/auth/callback/google`
+      - For the hosted app, also production's address as an origin, and
+        `https://musclememory-umber.vercel.app/api/auth/callback/google`
+        as a redirect URI. Previews need no entry: they sign in through
+        production (see [Deployment](#deployment)).
    5. Copy the client ID and secret into `.env.local`.
 
    The app asks only for your name, email, and profile picture (the
@@ -75,3 +80,57 @@ real Google credentials.
 
 Stop the database with `docker compose stop`. Its data stays in a Docker
 volume until you run `docker compose down -v`.
+
+## Deployment
+
+GitHub Actions deploys to Vercel (`.github/workflows/ci.yml`); Vercel's own
+Git deployments are off. After the checks pass:
+
+- **Pull requests** (not drafts or forks) apply the migrations to the
+  preview database and deploy a preview. The pull request links to it
+  under "View deployment"; Vercel asks you to sign in to Vercel first.
+- **Merges to `main`** wait for approval in the `production` environment,
+  then apply the migrations to the production database and deploy
+  production: <https://musclememory-umber.vercel.app>.
+
+Vercel builds the app itself, in Washington, D.C. (`iad1`, set in
+`vercel.json`); the databases are two Supabase projects in
+`ca-central-1`, `muscle-memory-preview` and `muscle-memory-production`,
+with the Data API off. Free Supabase projects pause after about a week
+unused: restore the preview one from the Supabase dashboard if a preview
+deploy can't reach it.
+
+### Where each setting lives
+
+Vercel project → Settings → Environment Variables (all Sensitive):
+
+| Variable                      | Production                                | Preview                                  |
+| ----------------------------- | ----------------------------------------- | ---------------------------------------- |
+| `DATABASE_URL`                | production transaction pooler (port 6543) | preview transaction pooler               |
+| `BETTER_AUTH_SECRET`          | its own                                   | a different one                          |
+| `BETTER_AUTH_URL`             | `https://musclememory-umber.vercel.app`   | **unset**: previews use Vercel's address |
+| `GOOGLE_CLIENT_ID`, `_SECRET` | the Google client                         | the same                                 |
+| `ALLOWED_EMAILS`              | your Google address                       | the same                                 |
+| `OAUTH_PROXY_SECRET`          | shared secret                             | **the same** shared secret               |
+| `OAUTH_PROXY_PRODUCTION_URL`  | unset                                     | `https://musclememory-umber.vercel.app`  |
+
+"Automatically expose System Environment Variables" must stay on:
+previews read their address from `VERCEL_URL` and `VERCEL_BRANCH_URL`.
+
+GitHub → Settings → Environments, `preview` and `production`, each with
+its own secrets:
+
+- `DIRECT_URL`: that database's session pooler (port 5432), used only to
+  apply migrations.
+- `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
+
+`production` has you as required reviewer and accepts only `main`.
+
+### Sign-in on previews
+
+Google returns only to registered addresses, and every preview has a new
+one. So a preview sends Google to production, which exchanges Google's
+code and passes the profile back to the preview, sealed with
+`OAUTH_PROXY_SECRET` and valid for 60 seconds. The preview applies
+`ALLOWED_EMAILS` and keeps the user and session in its own database (see
+`server/auth/deployment.ts`).

@@ -7,7 +7,8 @@ measurements, and daily nutrition totals; progress photos later. One user
 for now, but every user-owned row has a `userId` and every query filters on
 it, so more users need no migration. Used mostly on a phone at the gym
 (mobile first, an installable PWA later); desktop is for charts. Hosted on
-Vercel with a Supabase Postgres database (as budget_buddy is).
+Vercel with Supabase Postgres (separate preview and production projects);
+GitHub Actions deploys, as the README's Deployment section describes.
 
 The roadmap, data model, and phases are in the plan Fabio approved; the
 current phase is noted in the README.
