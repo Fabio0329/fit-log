@@ -104,10 +104,11 @@ jobs:
   # Vercel builds the app itself (its Sensitive variables can only be read
   # by its own builds), so these jobs only migrate the database and upload
   # the source. --logs copies Vercel's build log into this job's log.
-  # --verify-path loads /api/health once the deploy is ready and fails the
-  # job unless it loads, so a wrong DATABASE_URL fails the deploy; behind
-  # preview protection the CLI uses the project's "Protection Bypass for
-  # Automation" secret, creating it if missing. The deployment address is
+  # In production, --verify-path loads /api/health once the deploy is ready
+  # and fails the job unless it loads, so a wrong DATABASE_URL fails the
+  # deploy. Previews skip it: they're behind Vercel's login wall, and
+  # getting past it would need a "Protection Bypass for Automation" secret
+  # that anyone could use to open previews. The deployment address is
   # taken from the first https:// line of the output (awk reads it all, so
   # nothing upstream gets a broken pipe), and pipefail keeps a failed
   # deploy failing the step. Each job runs in a GitHub
@@ -154,7 +155,7 @@ jobs:
         run: |
           set -o pipefail
           url="$(npx --yes "$VERCEL_CLI" deploy --yes --logs \
-            --verify-path /api/health --token="$VERCEL_TOKEN" |
+            --token="$VERCEL_TOKEN" |
             awk '/^https:\/\// && !url { url = $1 } END { print url }')"
           echo "url=$url" >> "$GITHUB_OUTPUT"
         env:
