@@ -4,7 +4,7 @@ import { signInErrorMessage } from "./errors";
 describe("signInErrorMessage", () => {
   it("explains the codes Better Auth sends back", () => {
     expect(signInErrorMessage("email_not_allowed")).toBe(
-      "That Google account isn't allowed to use Fit Log.",
+      "That Google account isn't allowed to use Muscle Memory.",
     );
     expect(signInErrorMessage("access_denied")).toBe(
       "Google sign-in was cancelled.",

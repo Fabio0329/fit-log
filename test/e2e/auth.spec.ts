@@ -36,7 +36,7 @@ test("a refused Google account comes back to a plain explanation", async ({
 
   // Inside <main>: Next's route announcer is an (empty) alert too.
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "That Google account isn't allowed to use Fit Log.",
+    "That Google account isn't allowed to use Muscle Memory.",
   );
 });
 

@@ -1,16 +1,18 @@
 # Local development database. Start it with `npm run db:up`.
+# Project name, so container and volume names don't depend on the folder name.
+name: muscle-memory
 services:
   postgres:
     image: postgres:17-alpine
     # Dev-only credentials; they must match DATABASE_URL in .env.example.
     environment:
-      POSTGRES_DB: fit_log
-      POSTGRES_USER: fit_log
-      POSTGRES_PASSWORD: fit_log
+      POSTGRES_DB: muscle_memory
+      POSTGRES_USER: muscle_memory
+      POSTGRES_PASSWORD: muscle_memory
     # "Healthy" once Postgres accepts connections, so `up --wait` can block
     # until the database is actually usable, not just started.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U fit_log -d fit_log"]
+      test: ["CMD-SHELL", "pg_isready -U muscle_memory -d muscle_memory"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -20,7 +22,7 @@ services:
       - "5434:5432"
     volumes:
       # Named volume: data survives container restarts and removals.
-      - fit_log_postgres:/var/lib/postgresql/data
+      - muscle_memory_postgres:/var/lib/postgresql/data
 
 volumes:
-  fit_log_postgres:
+  muscle_memory_postgres:

@@ -2,6 +2,6 @@
 // layout's metadata (browser tab title, search/link previews) and the home
 // page both read from here, so renaming the app is a one-line edit.
 export const site = {
-  name: "Fit Log",
+  name: "Muscle Memory",
   description: "Workouts, body weight, and measurements, all in one log.",
 };

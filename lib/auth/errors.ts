@@ -4,7 +4,10 @@
 // rather than being shown as is.
 const messages = new Map([
   // Not in ALLOWED_EMAILS (see server/auth/allowlist.ts).
-  ["email_not_allowed", "That Google account isn't allowed to use Fit Log."],
+  [
+    "email_not_allowed",
+    "That Google account isn't allowed to use Muscle Memory.",
+  ],
   // Cancelled on Google's consent screen.
   ["access_denied", "Google sign-in was cancelled."],
 ]);
