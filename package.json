@@ -64,5 +64,8 @@
   },
   "engines": {
     "node": "22.x"
+  },
+  "overrides": {
+    "mysql2": "^3.25.0"
   }
 }
